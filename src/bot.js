@@ -35,6 +35,12 @@ loadCommands('prefixcommands', client.prefixCommands);
 
 const loadEvents = () => {
   const eventsPath = path.join(__dirname, 'events');
+  
+  if (!fs.existsSync(eventsPath)) {
+    console.warn(`Events directory not found: ${eventsPath}. Skipping event loading.`);
+    return;
+  }
+  
   const eventFiles = fs.readdirSync(eventsPath).filter(f => f.endsWith('.js'));
   
   for (const file of eventFiles) {
@@ -50,4 +56,7 @@ const loadEvents = () => {
 
 loadEvents();
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(process.env.DISCORD_TOKEN).catch(err => {
+  console.error('Failed to login:', err.message);
+  process.exit(1);
+});
